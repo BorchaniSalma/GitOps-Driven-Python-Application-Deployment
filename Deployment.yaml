@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: flask-container
-        image: salmaborchani/flask-app:5f539d0f79aa4ba093a1db38b954a9e43504c32f
+        image: salmaborchani/flask-app:b0e19fde00ef0b6fda898a4fd73f923e403709a8
         imagePullPolicy: Always
         ports:
         - containerPort: 5000
