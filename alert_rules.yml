@@ -1,6 +1,7 @@
 groups:
   - name: app-alerts
     rules:
+      # The app is reachable but reports its "/" endpoint as unhealthy
       - alert: ApplicationEndpointDown
         expr: endpoint_status{endpoint="/"} == 0
         for: 1m
@@ -9,3 +10,13 @@ groups:
         annotations:
           summary: "Flask Application Endpoint Down"
           description: "The / endpoint of the Flask application is unhealthy for 1 minute."
+
+      # Prometheus cannot scrape the app at all (container or pod down)
+      - alert: FlaskAppUnreachable
+        expr: up{job="flask-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Flask application unreachable"
+          description: "Prometheus has not been able to scrape {{ $labels.instance }} for 1 minute."
