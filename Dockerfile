@@ -1,18 +1,22 @@
-# Use the official Python image
-FROM python:3.9-slim
+FROM python:3.12-slim
 
-# Set the working directory in the container
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
-# Copy the contents of the `app` folder into the container
-COPY app/ /app/
-
-# Copy the `requirements.txt` file and install dependencies
-COPY requirements.txt /app/
+# Install dependencies first so this layer is cached when only the code changes
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Expose the port the Flask app will run on
+COPY app/ .
+
+# Run as an unprivileged user
+RUN useradd --create-home --uid 10001 appuser
+USER 10001
+
 EXPOSE 5000
 
-# Command to run the application
-CMD ["python", "main.py"]
+# One worker: the simulation state and Prometheus metrics live in process memory,
+# so several worker processes would each report different values.
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "main:app"]

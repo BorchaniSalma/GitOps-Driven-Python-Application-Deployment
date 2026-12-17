@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+terraform
+k8s
+tests
+grafana
+*.md
+__pycache__
+*.pyc
+.venv
+venv
