@@ -29,8 +29,8 @@ services:
     networks:
       - monitoring
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=JQrEmZuZX8c6tx79HMdwqhYD1pPA9MWx66xekyP6
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD in .env (see .env.example)}
     volumes:
       - grafana_data:/var/lib/grafana
 
