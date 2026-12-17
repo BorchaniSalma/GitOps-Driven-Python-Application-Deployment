@@ -1,46 +1,38 @@
-provider "kubernetes" {
-  config_path = "~/.kube/config"
+terraform {
+  required_version = ">= 1.7"
+
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.34"
+    }
+  }
 }
 
+provider "kubernetes" {
+  config_path    = var.kubeconfig_path
+  config_context = var.kube_context
+}
+
+# Terraform owns the cluster-level setup. The application workloads
+# (k8s/deployment.yaml, k8s/service.yaml) are owned by Argo CD, so the
+# two tools never fight over the same object.
 resource "kubernetes_namespace" "gitops" {
   metadata {
-    name = "gitops-namespace"
+    name = var.namespace
+    labels = {
+      "app.kubernetes.io/managed-by" = "terraform"
+    }
   }
 }
 
-resource "kubernetes_deployment" "flask_app" {
-  metadata {
-    name = "flask-app"
-    namespace = kubernetes_namespace.gitops.metadata[0].name
-  }
+# The flask-app Deployment used to be created here as well, which made
+# Terraform and Argo CD both manage it. This block makes Terraform forget it
+# (drop it from state) without deleting it from the cluster.
+removed {
+  from = kubernetes_deployment.flask_app
 
-  spec {
-    replicas = 2
-
-    selector {
-      match_labels = {
-        app = "flask-app"
-      }
-    }
-
-    template {
-      metadata {
-        labels = {
-          app = "flask-app"
-        }
-      }
-
-      spec {
-        container {
-          image = "salmaborchani/flask-app:latest"  # Use unique tag instead of 'latest' in production
-          name  = "flask-container"
-          image_pull_policy = "Always"  # Ensure Kubernetes always pulls the latest image
-
-          port {
-            container_port = 5000
-          }
-        }
-      }
-    }
+  lifecycle {
+    destroy = false
   }
 }

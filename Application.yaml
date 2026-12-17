@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: 'https://github.com/BorchaniSalma/GitOps-Driven-Python-Application-Deployment'
     targetRevision: main
-    path: '.'  # Path in the repo where the manifest is stored
+    path: k8s  # Only Kubernetes manifests live here
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: gitops-namespace
