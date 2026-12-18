@@ -25,7 +25,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: flask-container
-        image: salmaborchani/flask-app:fca77a5090001df722c0cc5c2ebaf7831a869c87
+        image: salmaborchani/flask-app:38b05b871f0d0049c0809f25136a6f8eb686d28b
         # Tags are immutable commit SHAs, so a cached image is always the right one
         imagePullPolicy: IfNotPresent
         ports:
