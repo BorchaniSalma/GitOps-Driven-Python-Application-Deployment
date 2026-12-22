@@ -3,6 +3,10 @@
 **A Flask service delivered to Kubernetes through a GitOps workflow, with built-in DORA metrics.** Git is the single source of truth: CI builds and publishes a SHA-tagged image and updates the manifest, Argo CD syncs the cluster, Terraform provisions the namespace, and Prometheus, Alertmanager and Grafana watch the result.
 
 [![CI/CD Pipeline](https://github.com/BorchaniSalma/GitOps-Driven-Python-Application-Deployment/actions/workflows/main.yml/badge.svg)](https://github.com/BorchaniSalma/GitOps-Driven-Python-Application-Deployment/actions/workflows/main.yml)
+[![Secret scan](https://github.com/BorchaniSalma/GitOps-Driven-Python-Application-Deployment/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/BorchaniSalma/GitOps-Driven-Python-Application-Deployment/actions/workflows/gitleaks.yml)
+[![codecov](https://codecov.io/gh/BorchaniSalma/GitOps-Driven-Python-Application-Deployment/branch/main/graph/badge.svg)](https://codecov.io/gh/BorchaniSalma/GitOps-Driven-Python-Application-Deployment)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 
@@ -24,7 +28,7 @@ flowchart LR
     dev([Developer]) -->|git push main| ci
 
     subgraph GitHub
-        ci["GitHub Actions<br/>1. pytest<br/>2. build image, tag = commit SHA<br/>3. bump tag in k8s/deployment.yaml"]
+        ci["GitHub Actions<br/>1. ruff + pytest (coverage)<br/>2. build image, tag = commit SHA<br/>3. bump tag in k8s/deployment.yaml"]
         repo[("Git repository<br/>k8s/ manifests")]
     end
 
@@ -67,7 +71,8 @@ flowchart LR
 | Area | Tools |
 |---|---|
 | Application | Python 3.12, Flask, gunicorn, `prometheus_client` |
-| CI | GitHub Actions, pytest, Docker Buildx |
+| CI | GitHub Actions, uv, ruff, pytest + coverage (Codecov), Docker Buildx |
+| Supply chain | gitleaks secret scanning, Dependabot (uv, Actions, Docker, Compose, Terraform), pre-commit hooks |
 | Registry | Docker Hub |
 | CD | Argo CD (GitOps) |
 | Platform | Kubernetes, Terraform (`hashicorp/kubernetes` provider) |
@@ -97,15 +102,18 @@ The **"DORA metrics: flask-app"** dashboard ([`grafana/dashboards/dora-metrics.j
 ### Prerequisites
 
 - Docker with Docker Compose
-- Python 3.12, for the tests
+- [uv](https://docs.astral.sh/uv/) (installs Python 3.12 if needed), for the tests
 - For the Kubernetes part: `kubectl` with access to a cluster (for example Minikube or kind), Terraform ≥ 1.7, Helm 3, and optionally the `argocd` CLI
 
 ### 1. Run the tests
 
 ```bash
-pip install -r requirements-dev.txt
-pytest -q
+uv sync                          # creates .venv from uv.lock
+uv run pre-commit install        # ruff, uv-lock and gitleaks before each commit
+uv run pytest -q --cov
 ```
+
+You can also open the folder in VS Code and choose **Reopen in Container**: the dev container has Python, uv, Docker, kubectl/Helm/Minikube and Terraform. `requirements.txt` (used by the Dockerfile) is exported from `uv.lock` by a pre-commit hook.
 
 ### 2. Run the local stack (Docker Compose)
 
@@ -230,6 +238,8 @@ curl localhost:5000/recover   # back to healthy; time to restore is recorded
 │   └── dashboards/          DORA metrics dashboard (JSON)
 ├── docker-compose.yml       Local stack: app, Prometheus, Alertmanager, Grafana
 ├── Dockerfile               Application image (Python 3.12 slim, gunicorn, non-root)
+├── pyproject.toml, uv.lock  Dependencies (uv), pytest, coverage and ruff settings
+├── .devcontainer/           One-click development environment
 └── .env.example             Template for local credentials
 ```
 
