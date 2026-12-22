@@ -12,27 +12,15 @@ from prometheus_client import (
 app = Flask(__name__)
 
 # DORA metrics
-deployment_frequency = Counter(
-    "deployment_frequency", "Number of successful deployments"
-)
-lead_time_for_changes = Summary(
-    "lead_time_for_changes", "Lead time for changes (in seconds)"
-)
-mean_time_to_recovery = Gauge(
-    "mean_time_to_recovery", "Time taken by the last recovery (in seconds)"
-)
-change_failure_rate = Counter(
-    "change_failure_rate", "Number of failed changes"
-)
-successful_changes = Counter(
-    "successful_changes", "Number of successful changes"
-)
+deployment_frequency = Counter("deployment_frequency", "Number of successful deployments")
+lead_time_for_changes = Summary("lead_time_for_changes", "Lead time for changes (in seconds)")
+mean_time_to_recovery = Gauge("mean_time_to_recovery", "Time taken by the last recovery (in seconds)")
+change_failure_rate = Counter("change_failure_rate", "Number of failed changes")
+successful_changes = Counter("successful_changes", "Number of successful changes")
 
 # Health of specific endpoints: 1 = healthy, 0 = unhealthy.
 # The ApplicationEndpointDown alert fires when endpoint_status{endpoint="/"} == 0.
-endpoint_status = Gauge(
-    "endpoint_status", "Health of specific endpoints", ["endpoint"]
-)
+endpoint_status = Gauge("endpoint_status", "Health of specific endpoints", ["endpoint"])
 
 # Simulation state
 last_deploy_time = None  # Time of the previous deployment, for lead time

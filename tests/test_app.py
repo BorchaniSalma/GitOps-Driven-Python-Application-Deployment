@@ -1,7 +1,6 @@
+import main
 import pytest
 from prometheus_client import REGISTRY
-
-import main
 
 
 def _sample(name, labels):
